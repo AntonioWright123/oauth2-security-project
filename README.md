@@ -94,12 +94,12 @@ This person will manage the data required by the authorization server.
 - [x] Create access tokens table
 - [x] Create consent records table
 - [x] Create device codes table
-- [ ] Store registered client IDs
-- [ ] Store approved redirect URIs
-- [ ] Store OAuth scopes
-- [ ] Store token expiration times
-- [ ] Create test users
-- [ ] Create legitimate test client
+- [x] Store registered client IDs
+- [x] Store approved redirect URIs
+- [x] Store OAuth scopes
+- [x] Store token expiration times
+- [x] Create test users
+- [x] Create legitimate test client
 - [ ] Create security-demo test client
 - [ ] Add database helper functions
 
