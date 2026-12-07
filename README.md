@@ -64,17 +64,17 @@ This person will focus on the main OAuth server and authorization-code flow.
 - [x] Install and configure Express
 - [x] Create main server
 - [x] Create `/authorize` endpoint
-- [ ] Create login process
-- [ ] Create consent process
-- [ ] Generate authorization codes
-- [ ] Create `/token` endpoint
-- [ ] Exchange authorization code for access token
-- [ ] Create access-token validation
-- [ ] Create `/userinfo` endpoint
-- [ ] Return protected user information
-- [ ] Handle expired authorization codes
-- [ ] Handle invalid authorization codes
-- [ ] Connect server to database layer
+- [x] Create login process
+- [x] Create consent process
+- [x] Generate authorization codes
+- [x] Create `/token` endpoint
+- [x] Exchange authorization code for access token
+- [x] Create access-token validation
+- [x] Create `/userinfo` endpoint
+- [x] Return protected user information
+- [x] Handle expired authorization codes
+- [x] Handle invalid authorization codes
+- [x] Connect server to database layer
 
 ---
 
@@ -398,19 +398,19 @@ We should not try to build everything at once.
 ## Phase 1 — Basic Server
 
 - [x] Node/Express project runs
-- [ ] Database connects
-- [ ] Test users exist
+- [x] Database connects
+- [x] Test users exist
 - [x] Test OAuth client exists
 
 ## Phase 2 — Normal OAuth
 
 - [x] `/authorize`
-- [ ] Login
-- [ ] Consent
-- [ ] Authorization code
-- [ ] `/token`
-- [ ] Access token
-- [ ] `/userinfo`
+- [x] Login
+- [x] Consent
+- [x] Authorization code
+- [x] `/token`
+- [x] Access token
+- [x] `/userinfo`
 
 ## Phase 3 — Legitimate Client
 
