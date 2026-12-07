@@ -101,7 +101,51 @@ app.get("/", (req, res) => {
 });
 
 app.get("/consent", (req, res) => {
+  if (!req.session.oauthRequest) {
+    return res.status(400).send("No authorization request in progress.");
+  }
+  if (!req.session.userId) {
+    return res.redirect("/login");
+  }
   res.sendFile(path.join(__dirname, "views", "consent.html"));
+});
+
+app.post("/consent", (req, res) => {
+  const pending = req.session.oauthRequest;
+  const userId = req.session.userId;
+
+  if (!pending || !userId) {
+    return res.status(400).send("No authorization request in progress.");
+  }
+
+  // Each authorization request can only be answered once.
+  delete req.session.oauthRequest;
+
+  const { client_id, redirect_uri, scope, state } = pending;
+  const approved = req.body.decision === "allow";
+
+  // Record the user's decision.
+  saveConsent(userId, client_id, scope, approved);
+
+  if (!approved) {
+    return redirectToClient(res, redirect_uri, {
+      error: "access_denied",
+      state,
+    });
+  }
+
+  // Create a one-time authorization code. Only its hash is stored.
+  const code = generateSecret();
+  saveAuthorizationCode(
+    code,
+    client_id,
+    userId,
+    redirect_uri,
+    scope,
+    expiresInSeconds(AUTH_CODE_LIFETIME_SECONDS),
+  );
+
+  redirectToClient(res, redirect_uri, { code, state });
 });
 
 // OAuth authorization endpoint.
