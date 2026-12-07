@@ -23,9 +23,32 @@ async function handleOAuthCallback() {
 
     const tokenData = await exchangeOAuthCode(code);
 
+    // Store the access token for the demo.
+    localStorage.setItem("activito_token", tokenData.access_token);
+
+    const userInfo = await getOAuthUserInfo(tokenData.access_token);
+
+    localStorage.setItem(
+      "activito_user",
+      JSON.stringify({
+        id: userInfo.sub,
+        name: userInfo.name,
+        username: userInfo.preferred_username,
+        email: userInfo.email,
+      }),
+    );
+
+    console.log("User info:", userInfo);
+
+    // Remove the one-time authorization code from the URL
+    // after the exchange succeeds.
+    window.history.replaceState({}, document.title, window.location.pathname);
+
     console.log("Token response:", tokenData);
 
-    statusElement.textContent = "Access token received successfully!";
+    statusElement.textContent = `Welcome ${userInfo.name}! Opening Activito...`;
+
+    window.location.replace("./dashboard.html");
   } catch (err) {
     console.error("Token exchange failed:", err);
 
