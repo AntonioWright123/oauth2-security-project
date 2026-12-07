@@ -195,18 +195,111 @@ app.get("/authorize", (req, res) => {
   res.redirect("/login");
 });
 
+// Token endpoint: exchanges an authorization code for an access token.
+app.post("/token", (req, res) => {
+  const { grant_type, code, redirect_uri, client_id } = req.body;
+
+  // Tokens must never be cached by the browser or a proxy.
+  res.set("Cache-Control", "no-store");
+
+  if (grant_type !== "authorization_code") {
+    return res.status(400).json({ error: "unsupported_grant_type" });
+  }
+
+  if (!code || !redirect_uri || !client_id) {
+    return res.status(400).json({
+      error: "invalid_request",
+      error_description: "code, redirect_uri and client_id are required",
+    });
+  }
+
+  if (!getClientById(client_id)) {
+    return res.status(401).json({ error: "invalid_client" });
+  }
+
+  // Marks the code as used only if it exists, is unused, is not expired,
+  // and was issued to this client with this redirect URI.
+  // Otherwise it returns nothing.
+  const authCode = consumeAuthorizationCode(code, client_id, redirect_uri);
+
+  if (!authCode) {
+    return res.status(400).json({
+      error: "invalid_grant",
+      error_description: "Authorization code is invalid, expired, or already used",
+    });
+  }
+
+  const accessToken = generateSecret();
+  saveAccessToken(
+    accessToken,
+    authCode.client_id,
+    authCode.user_id,
+    authCode.scope,
+    expiresInSeconds(ACCESS_TOKEN_LIFETIME_SECONDS),
+  );
+
+  res.json({
+    access_token: accessToken,
+    token_type: "Bearer",
+    expires_in: ACCESS_TOKEN_LIFETIME_SECONDS,
+    scope: authCode.scope,
+  });
+});
+
+// Middleware: only lets requests through that carry a valid, unexpired token.
+function requireAccessToken(req, res, next) {
+  const header = req.get("Authorization") || "";
+  const match = header.match(/^Bearer (.+)$/);
+
+  // getAccessToken already ignores expired tokens.
+  const tokenRecord = match ? getAccessToken(match[1]) : undefined;
+
+  if (!tokenRecord) {
+    res.set("WWW-Authenticate", 'Bearer error="invalid_token"');
+    return res.status(401).json({ error: "invalid_token" });
+  }
+
+  req.token = tokenRecord;
+  next();
+}
+
+// Protected endpoint: returns the logged-in user's profile.
+app.get("/userinfo", requireAccessToken, (req, res) => {
+  const scopes = (req.token.scope || "").split(" ");
+
+  if (!scopes.includes("profile")) {
+    res.set("WWW-Authenticate", 'Bearer error="insufficient_scope"');
+    return res.status(403).json({ error: "insufficient_scope" });
+  }
+
+  const user = getUserById(req.token.user_id);
+
+  if (!user) {
+    return res.status(404).json({ error: "user_not_found" });
+  }
+
+  res.json({
+    sub: String(user.id),
+    name: user.display_name,
+    preferred_username: user.username,
+    email: user.email,
+  });
+});
+
 // Starts the OAuth demo flow
 app.post("/api/auth/sign-in/oauth-demo", (req, res) => {
-  const { callbackURL } = req.body;
+  const { state } = req.body;
 
   const authorizeUrl = new URL("http://localhost:4000/authorize");
 
+  authorizeUrl.searchParams.set("response_type", "code");
   authorizeUrl.searchParams.set("client_id", "activito-client");
   authorizeUrl.searchParams.set(
     "redirect_uri",
     "http://127.0.0.1:5500/clients/activito-demo-client/callback.html",
   );
   authorizeUrl.searchParams.set("scope", "profile");
+  if (state) authorizeUrl.searchParams.set("state", state);
 
   res.json({
     url: authorizeUrl.href,
