@@ -60,15 +60,42 @@ async function getCurrentUser() {
 }
 
 async function requireCurrentUser() {
+  const oauthToken = localStorage.getItem("activito_token");
+
+  // If the user signed in through our OAuth demo,
+  // verify the stored access token with /userinfo.
+  if (oauthToken) {
+    try {
+      const userInfo = await getOAuthUserInfo(oauthToken);
+
+      const oauthUser = {
+        id: userInfo.sub,
+        name: userInfo.name,
+        username: userInfo.preferred_username,
+        email: userInfo.email,
+        initials: (userInfo.name || "User").slice(0, 2).toUpperCase(),
+        avatar: null,
+      };
+
+      localStorage.setItem("activito_user", JSON.stringify(oauthUser));
+
+      return oauthUser;
+    } catch (err) {
+      console.error("OAuth session validation failed:", err);
+
+      localStorage.removeItem("activito_token");
+      localStorage.removeItem("activito_user");
+    }
+  }
+
+  // Fall back to the existing Activito login/session system.
   const session = await getCurrentUser();
 
   if (!session?.user) {
-    window.location.href = "../templates/index.html";
+    window.location.href = "index.html";
     return null;
   }
 
-  // After an OAuth redirect the session is valid but the cached
-  // profile is missing, because the sign-in form never ran.
   if (!localStorage.getItem("activito_user")) {
     cacheUserProfile(session.user);
   }
@@ -178,6 +205,7 @@ async function signInWithOAuthDemo(callbackPath = "dashboard.html") {
 // returns a JSON object with the token and user profile, which we cache
 // in localStorage for the demo. In a real app, the server would set a
 // session cookie and the client wouldn't need to store the token.
+// Exchanges the authorization code for an access token.
 async function exchangeOAuthCode(code) {
   const res = await fetch(`${OAUTH_DEMO_BASE}/token`, {
     method: "POST",
@@ -185,15 +213,40 @@ async function exchangeOAuthCode(code) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
+      grant_type: "authorization_code",
       code,
       client_id: "activito-client",
+      redirect_uri:
+        "http://127.0.0.1:5500/clients/activito-demo-client/callback.html",
     }),
   });
 
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new Error(data?.message || "Token exchange failed.");
+    throw new Error(
+      data?.error_description || data?.error || "Token exchange failed.",
+    );
+  }
+
+  return data;
+}
+async function getOAuthUserInfo(accessToken) {
+  const res = await fetch(`${OAUTH_DEMO_BASE}/userinfo`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(
+      data?.error_description ||
+        data?.error ||
+        "Failed to retrieve user information.",
+    );
   }
 
   return data;

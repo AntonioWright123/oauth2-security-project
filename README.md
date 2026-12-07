@@ -83,28 +83,17 @@ This person will focus on the main OAuth server and authorization-code flow.
 - [x] Create main server
 
 - [x] Create `/authorize` endpoint
-
 - [x] Create login process
-
 - [x] Create consent process
-
-- [ ] Generate authorization codes
-
-- [ ] Create `/token` endpoint
-
-- [ ] Exchange authorization code for access token
-
-- [ ] Create access-token validation
-
-- [ ] Create `/userinfo` endpoint
-
-- [ ] Return protected user information
-
-- [ ] Handle expired authorization codes
-
-- [ ] Handle invalid authorization codes
-
-- [ ] Connect server to database layer
+- [x] Generate authorization codes
+- [x] Create `/token` endpoint
+- [x] Exchange authorization code for access token
+- [x] Create access-token validation
+- [x] Create `/userinfo` endpoint
+- [x] Return protected user information
+- [x] Handle expired authorization codes
+- [x] Handle invalid authorization codes
+- [x] Connect server to database layer
 
 ---
 
@@ -127,23 +116,14 @@ This person will manage the data required by the authorization server.
 - [x] Create authorization codes table
 
 - [x] Create access tokens table
-
-- [ ] Create consent records table
-
-- [ ] Create device codes table
-
+- [x] Create consent records table
+- [x] Create device codes table
 - [x] Store registered client IDs
-
 - [x] Store approved redirect URIs
-
 - [x] Store OAuth scopes
-
 - [x] Store token expiration times
-
 - [x] Create test users
-
 - [x] Create legitimate test client
-
 - [ ] Create security-demo test client
 
 - [ ] Add database helper functions
@@ -182,7 +162,7 @@ PostgreSQL if we decide to deploy
 
 **Owner:** **Antonio Wright**
 
-This person will create the normal application that uses the OAuth server correctly.
+This role creates the normal application that uses the OAuth server correctly.
 
 ## Tasks
 
@@ -204,13 +184,13 @@ This person will create the normal application that uses the OAuth server correc
 
 - [x] Receive authorization code
 
-- [ ] Exchange authorization code for access token
+- [x] Exchange authorization code for access token
 
-- [ ] Store token safely for the demo
+- [x] Store token safely for the demo
 
-- [ ] Call `/userinfo`
+- [x] Call `/userinfo`
 
-- [ ] Display returned user information
+- [x] Display returned user information
 
 - [x] Create login page UI
 
@@ -228,8 +208,6 @@ clients/activito-demo-client/
 
 ```
 
-The existing production Activito project should not be changed until the standalone OAuth system works.
-
 ---
 
 # 4. OAuth Device Authorization Flow
@@ -241,13 +219,9 @@ This person will build the device-code portion of OAuth.
 ## Tasks
 
 - [x] Create `/device_authorization` endpoint
-
 - [x] Generate device code
-
 - [x] Generate user code
-
 - [x] Create verification URL
-
 - [ ] Create device verification page
 
 - [ ] Allow user to enter user code
@@ -264,33 +238,6 @@ This person will build the device-code portion of OAuth.
 
 - [x] Return `authorization_pending`
 
-- [ ] Issue access token after approval
-
-- [x] Add device-code expiration
-
-- [x] Handle invalid device codes
-
-- [x] Handle expired device codes
-
-### Current role 4 progress
-
-The device authorization API has been tested successfully through the temporary test flow:
-
-/device_authorization
-↓
-device_code + user_code
-↓
-/device/verify
-↓
-/device/decision
-↓
-approved
-↓
-/device/poll-test
-The current implementation supports generated device/user codes, approval/denial state, expiration checks, invalid-code handling, and authorization-pending state logic.
-
-The verification page, device consent UI, real user-account connection, shared /token integration, and access-token issuance are still in progress.
-
 Normal device flow:
 
 ```text
@@ -299,7 +246,6 @@ Device
 
    ↓
 
-Requests device code
 
    ↓
 
@@ -636,18 +582,12 @@ We should not try to build everything at once.
 ## Phase 2 — Normal OAuth
 
 - [x] `/authorize`
-
 - [x] Login
-
 - [x] Consent
-
-- [ ] Authorization code
-
-- [ ] `/token`
-
-- [ ] Access token
-
-- [ ] `/userinfo`
+- [x] Authorization code
+- [x] `/token`
+- [x] Access token
+- [x] `/userinfo`
 
 ## Phase 3 — Legitimate Client
 
@@ -763,25 +703,16 @@ We should not try to build everything at once.
 
 ### Known Integration Gaps
 
-- Login currently checks that credentials were entered, but it is not yet connected to the stored SQLite test-user credentials
-
-- The database seed client values need to be aligned with the Activito client ID and callback URL used by the integrated flow
-
-- Authorization codes are still represented by a temporary test code instead of generated/stored one-time codes
-
-- /token has not yet been implemented for the authorization-code flow
-
-- Device polling is currently tested through /device/poll-test; it is not yet connected to the shared /token endpoint
-
-- /userinfo and protected user-data access are not yet implemented
-
-- Device verification/consent UI is not yet built
-
-- Security-demo client behavior is not yet connected to the OAuth server
+- Role 3 client still needs to complete the authorization-code exchange with `/token`
+- Role 3 still needs to call `/userinfo` and display the returned profile data
+- Device polling still needs to be connected to the shared `/token` endpoint
+- Device verification/consent UI still needs to be completed
+- Security-demo client still needs its own registered client ID and full token flow
+- Final integration testing is still required
 
 ### Next Milestone
 
-Complete the full authorization-code flow and connect it to the database:
+Complete client and device-flow integration with the finished authorization server:
 
 Activito Client
 ↓
@@ -800,4 +731,5 @@ Activito Callback
 Access Token
 ↓
 /userinfo
-Then connect the device flow to the shared /token endpoint and continue the controlled security demonstrations.
+
+Then finish device-flow token polling, the security demonstrations, and final integration testing.
