@@ -34,6 +34,15 @@ insertClient.run(
   "http://127.0.0.1:5500/clients/activito-demo-client/callback.html",
   "profile",
 );
+
+// Role 5 - Educational security demo client
+insertClient.run(
+  "security-demo-client",
+  "Security Demo Client",
+  "http://127.0.0.1:5500/clients/security-demo-client/callback.html",
+  "profile",
+);
+
 // Close the database connection
 console.log("Test user and OAuth client have been seeded into the database.");
 

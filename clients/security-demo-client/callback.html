@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Security Demo Results</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>OAuth Security Demonstration</h1>
+    <h2 id="result"></h2>
+    <p id="explanation"></p>
+    <p>Always verify the application identity and
+    requested permissions before granting access.</p>
+    <p>Educational demonstration using test data only.</p>
+    <a href="index.html">Return to demo</a>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const approved = params.has("code") && !params.has("error");
+    document.getElementById("result").textContent =
+      approved ? "Consent Approved" : "Authorization Not Granted";
+    document.getElementById("explanation").textContent =
+      approved
+      ? "The test account authorized this application. An authorization code was returned. This demonstration does not redeem or retain it."
+      : "No successful authorization was received.";
+    history.replaceState(null, "", location.pathname);
+  </script>
+</body>
+</html>

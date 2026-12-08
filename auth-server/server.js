@@ -105,7 +105,21 @@ app.get("/consent", (req, res) => {
   if (!req.session.userId) {
     return res.redirect("/login");
   }
-  res.sendFile(path.join(__dirname, "views", "consent.html"));
+  const client = getClientById(req.session.oauthRequest.client_id);
+  if (!client) {
+    return res.status(400).send("Invalid client_id");
+  }
+  const safeName = client.client_name
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+  const html = require("node:fs").readFileSync(
+    path.join(__dirname, "views", "consent.html"), "utf8"
+  );
+  res.send(html.replaceAll("{{CLIENT_NAME}}", () => safeName));
 });
 
 app.post("/consent", (req, res) => {
