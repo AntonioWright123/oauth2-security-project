@@ -193,12 +193,76 @@ app.get("/authorize", (req, res) => {
   res.redirect("/login");
 });
 
-// Token endpoint: exchanges an authorization code for an access token.
+// Grant type a device uses when it polls /token (RFC 8628).
+const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
+
+// Creates an access token, stores its hash, and sends it to the client.
+// Used by both the authorization-code and device-code grants.
+function issueAccessToken(res, clientId, userId, scope) {
+  const accessToken = generateSecret();
+  saveAccessToken(
+    accessToken,
+    clientId,
+    userId,
+    scope,
+    expiresInSeconds(ACCESS_TOKEN_LIFETIME_SECONDS),
+  );
+
+  res.json({
+    access_token: accessToken,
+    token_type: "Bearer",
+    expires_in: ACCESS_TOKEN_LIFETIME_SECONDS,
+    scope,
+  });
+}
+
+// Device-code grant: a device polls here until the user approves or denies.
+function handleDeviceCodeGrant(req, res) {
+  const { device_code, client_id } = req.body;
+
+  if (!device_code || !client_id) {
+    return res.status(400).json({
+      error: "invalid_request",
+      error_description: "device_code and client_id are required",
+    });
+  }
+
+  if (!getClientById(client_id)) {
+    return res.status(401).json({ error: "invalid_client" });
+  }
+
+  // AJ K's checkDeviceCode() answers with one of:
+  // authorization_pending, access_denied, expired_token, invalid_grant, approved.
+  // The first four are already the error names RFC 8628 uses.
+  const result = checkDeviceCode(device_code, client_id);
+
+  if (result.status !== "approved") {
+    return res.status(400).json({ error: result.status });
+  }
+
+  // The approval must be linked to a real user account before a token
+  // can be issued for it.
+  if (!getUserById(result.userId)) {
+    return res.status(500).json({
+      error: "server_error",
+      error_description: "Device approval is not linked to a real user",
+    });
+  }
+
+  issueAccessToken(res, result.clientId, result.userId, result.scope);
+}
+
+// Token endpoint: exchanges an authorization code or approved device code
+// for an access token.
 app.post("/token", (req, res) => {
   const { grant_type, code, redirect_uri, client_id } = req.body;
 
   // Tokens must never be cached by the browser or a proxy.
   res.set("Cache-Control", "no-store");
+
+  if (grant_type === DEVICE_CODE_GRANT) {
+    return handleDeviceCodeGrant(req, res);
+  }
 
   if (grant_type !== "authorization_code") {
     return res.status(400).json({ error: "unsupported_grant_type" });
@@ -228,21 +292,7 @@ app.post("/token", (req, res) => {
     });
   }
 
-  const accessToken = generateSecret();
-  saveAccessToken(
-    accessToken,
-    authCode.client_id,
-    authCode.user_id,
-    authCode.scope,
-    expiresInSeconds(ACCESS_TOKEN_LIFETIME_SECONDS),
-  );
-
-  res.json({
-    access_token: accessToken,
-    token_type: "Bearer",
-    expires_in: ACCESS_TOKEN_LIFETIME_SECONDS,
-    scope: authCode.scope,
-  });
+  issueAccessToken(res, authCode.client_id, authCode.user_id, authCode.scope);
 });
 
 // Middleware: only lets requests through that carry a valid, unexpired token.
@@ -336,8 +386,18 @@ app.post("/login", async (req, res, next) => {
 });
 
 // Device authorization flow
-const { router: deviceRouter } = require("./device-flow/device-Routes");
+const {
+  router: deviceRouter,
+  checkDeviceCode,
+} = require("./device-flow/device-Routes");
 app.use(deviceRouter);
+
+// Last-resort error handler: log the details on the server, but never
+// send stack traces or internal error messages to the browser.
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "server_error" });
+});
 
 // Start the server.
 app.listen(PORT, () => {
