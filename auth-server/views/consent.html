@@ -7,6 +7,12 @@
     <title>OAuth Demo - Consent</title>
 
     <link rel="stylesheet" href="/css/auth-server.css" />
+  
+    <style>
+      /* Role 5 contrast fix */
+      .client-app-info strong { color: #ffffff; }
+      .client-app-info .client-domain { color: #cbd5e1; }
+    </style>
   </head>
 
   <body>
@@ -37,21 +43,13 @@
 
       <h1>Authorize Application</h1>
 
-      <p class="subtitle">Activito is requesting access to your account.</p>
+      <p class="subtitle">{{CLIENT_NAME}} is requesting access to your account.</p>
 
       <div class="client-card">
         <div class="client-app">
-          <!-- Activito app icon -->
-          <div class="client-app-icon">
-            <img src="/images/activitoA.svg" alt="Activito app icon" />
-          </div>
-
-          <!-- Activito identity -->
           <div class="client-app-info">
-            <img src="/images/activitoLogo.svg" alt="Activito" />
-
-            <span class="client-domain"> activito.com </span>
-            <span class="client-domain"> On the go activities </span>
+            <strong>{{CLIENT_NAME}}</strong>
+            <span class="client-domain">Registered application</span>
           </div>
         </div>
 

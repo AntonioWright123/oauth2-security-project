@@ -277,59 +277,65 @@ Device receives access token
 
 # 5. Security / Phishing Demonstration & Testing
 
-**Owner:** _Sam Smith_
+**Owner:** Sam Smith
 
-This person will build the controlled security demonstrations and test the completed system.
-
-## Consent Phishing Demo
+## Consent Security Demonstration
 
 - [x] Create separate security-demo OAuth client
-- [ ] Register separate client ID
-- [ ] Create controlled misleading application scenario
+- [x] Register separate client ID and callback
 - [x] Request OAuth scopes
-- [x] Redirect user to legitimate OAuth server
-- [x] Display consent screen
-- [ ] Demonstrate user approving wrong client
-- [ ] Show token being issued to demo client
-- [ ] Demonstrate what approved scopes allow
-- [x] Clearly label demo as educational/test environment
+- [x] Redirect to legitimate OAuth server
+- [x] Display correct registered application name
+- [x] Demonstrate consent approval and denial
+- [x] Clearly label educational test environment
+- [ ] Demonstrate demo-client token redemption
+- [ ] Demonstrate protected profile access from demo client
 
-### Current role 5 progress
+## Device Authorization Testing
 
-A separate security-demo client page has been created under `clients/security-demo-client/`.
+- [x] Start device authorization request
+- [x] Generate device code and user code
+- [x] Test user code verification
+- [x] Test device approval and denial
+- [x] Test pending authorization
+- [x] Test expired device codes
+- [x] Test invalid and reused device codes
+- [ ] Verify authenticated device-token issuance through /token
 
-The Connect Test Account button now redirects to the legitimate OAuth authorization server and requests the `profile` scope. The consent screen can be displayed through the existing OAuth flow.
+## Authorization and Token Testing
 
-The security demo currently reuses the `activito-client` client ID and Activito callback URL. A separate registered security-demo OAuth client, token issuance, and the complete misleading-consent demonstration are still in progress.
+- [x] Successful authorization
+- [x] Denied consent
+- [x] Invalid client ID
+- [x] Invalid redirect URI
+- [x] Invalid scope
+- [x] Expired authorization code
+- [x] Reused authorization code
+- [x] Invalid access token
+- [x] Expired access token
+- [x] Mismatched client ID
+- [x] Mismatched redirect URI
 
-## Device-Code Phishing Demo
+## Current Role 5 Progress
 
-- [ ] Start device authorization request
-- [ ] Generate test device code
-- [x] Generate user code
-- [ ] Create controlled social-engineering scenario
-- [ ] Have test user enter code
-- [ ] Have test user approve device
-- [ ] Demonstrate requesting device receiving token
-- [ ] Show why this is dangerous
-- [ ] Keep demo isolated from real accounts and systems
+As of December 7, 2026, all 23 planned security
+checks passed in the local test environment.
 
-## Testing
+The security-demo client now has its own registered
+client ID and callback. The consent page dynamically
+displays the registered application name.
 
-- [ ] Test successful authorization
-- [x] Test denied consent
-- [x] Test invalid client ID
-- [x] Test invalid redirect URI
-- [x] Test invalid scope
-- [ ] Test expired authorization code
-- [ ] Test reused authorization code
-- [ ] Test invalid access token
-- [ ] Test expired access token
-- [x] Test device-code approval
-- [ ] Test device-code denial
-- [ ] Test expired device code
-- [ ] Test authorization pending response
-- [ ] Verify one client cannot use another client's authorization code
+The educational demonstration illustrates the
+importance of checking application identity and
+permissions before approving access. It does not
+redeem authorization codes or collect profile data.
+
+Device tests currently use the temporary
+/device/poll-test endpoint. Full authenticated device
+token issuance remains dependent on final integration.
+
+See [Security Test Results](tests/role5-security-tests.md)
+for detailed results and supporting screenshots.
 
 ---
 
