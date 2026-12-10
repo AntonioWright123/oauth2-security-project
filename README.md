@@ -58,7 +58,7 @@ Team members can still help each other across sections.
 
       Owner: **Antonio Wright**
 
-- [ ] **Role 4 — OAuth Device Authorization Flow**
+- [x] **Role 4 — OAuth Device Authorization Flow**
 
       Owner: **AJ Kozina**
 
@@ -222,19 +222,19 @@ This person will build the device-code portion of OAuth.
 - [x] Generate device code
 - [x] Generate user code
 - [x] Create verification URL
-- [ ] Create device verification page
+- [x] Create device verification page
 
-- [ ] Allow user to enter user code
+- [x] Allow user to enter user code
 
-- [ ] Connect device request to user account
+- [x] Connect device request to user account
 
-- [ ] Create device consent screen
+- [x] Create device consent screen
 
 - [x] Implement device approval
 
 - [x] Implement device denial
 
-- [ ] Implement token polling
+- [x] Implement token polling
 
 - [x] Return `authorization_pending`
 
